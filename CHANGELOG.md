@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.1 - 2026-09-19
+
+- **Path migration:** every `$HOME/KpihX-Labs` reference in `AGENTS.md` and `CONTRACT.md` now
+  points at `$HOME/Labs/KpihX-Labs` (post-reorg layout). No code change.
+
 ## 2.2.0 — 2026-08-15
 
 - **Repo relocation:** moved the project root from `proxies/tick_proxy` to `proxies/tick-proxy`

@@ -2,14 +2,14 @@
 
 > **Status:** 🟢 **IMPLEMENTED — 52 actions.** This document is the authoritative architecture
 > contract for `tick-proxy`, the non-MCP TickTick CLI built on the ADN of `tg-proxy`
-> (`$HOME/KpihX-Labs/tg_proxy`).
+> (`$HOME/Labs/KpihX-Labs/tg_proxy`).
 
 ---
 
 ## Mission
 
 Total refonte of the MCP `tick-mcp` (`$HOME/Work/AI/MCPs/tick_mcp`) into a non-MCP CLI proxy that
-follows **exactly** the `tg-proxy` model (`$HOME/KpihX-Labs/tg_proxy`):
+follows **exactly** the `tg-proxy` model (`$HOME/Labs/KpihX-Labs/tg_proxy`):
 
 - **Single binary, two namespaces** — `tick-proxy do <action>` (RPC) + `tick-proxy admin <action>` (always JSON)
 - **Flat kebab-case actions** — ONE level after `do`, pure JSON-RPC, payload inline or file
@@ -20,7 +20,7 @@ follows **exactly** the `tg-proxy` model (`$HOME/KpihX-Labs/tg_proxy`):
 - **Python + uv + Typer + Pydantic + Rich + httpx** — same stack as `tg-proxy`
 - **NO Docker** — explicitly excluded (the `tg-proxy` Docker layer is untested/non-functional)
 
-**Location:** `$HOME/KpihX-Labs/tick_proxy/` — sibling of `tg_proxy/`.
+**Location:** `$HOME/Labs/KpihX-Labs/tick_proxy/` — sibling of `tg_proxy/`.
 
 ---
 

@@ -3,7 +3,7 @@
 ## Project
 
 Non-MCP CLI proxy for TickTick. The full `tick-mcp` catalog (71 MCP tools) refactored into
-**52 flat `do` actions**, built on the exact ADN of `tg-proxy` (`$HOME/KpihX-Labs/tg_proxy`):
+**52 flat `do` actions**, built on the exact ADN of `tg-proxy` (`$HOME/Labs/KpihX-Labs/tg_proxy`):
 single binary, `do` + `admin` namespaces, `meta`+`data` envelope, docstring-driven `--help`,
 HITL web UI, autosave. **No Docker, no MCP transport, no daemon.**
 
@@ -106,7 +106,7 @@ make release      # check → git-push → uv-publish
 
 | Repo | Role |
 |------|------|
-| `$HOME/KpihX-Labs/tg_proxy/` | **ADN source** — CLI shape, `doc.py`, `hitl.py`, envelope, autosave, Makefile, CI |
+| `$HOME/Labs/KpihX-Labs/tg_proxy/` | **ADN source** — CLI shape, `doc.py`, `hitl.py`, envelope, autosave, Makefile, CI |
 | `$HOME/Work/AI/MCPs/tick_mcp/` | **Content source** — 71 tools, query engine, V1/V2 transport, gotcha handling. Keep as reference until parity, then archive. |
 
 ## Evolution Rules
