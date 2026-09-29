@@ -23,10 +23,10 @@ help: ## Show help
 # ─── Quality ───
 
 check: smoke ## Run all checks (ruff lint+fix + ruff format + py_compile + pyright + pytest + smoke)
-	@$(UV) run ruff check --fix $(PKG_DIR)/
-	@$(UV) run ruff format $(PKG_DIR)/
+	@ruff check --fix $(PKG_DIR)/
+	@ruff format $(PKG_DIR)/
 	@$(PYTHON) -m py_compile $(PY_FILES)
-	@$(UV) run pyright $(PKG_DIR)/
+	@pyright --pythonpath .venv/bin/python $(PKG_DIR)/
 	@$(PYTHON) -m pytest tests/ -v
 
 smoke: ## Smoke test — CLI + registry integrity (tick-proxy do --help)
