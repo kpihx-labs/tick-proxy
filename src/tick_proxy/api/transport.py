@@ -7,6 +7,7 @@ surfaced with the exact command to run (`tick-proxy admin session-refresh`),
 which collects the password transiently through the HITL form.
 """
 
+import ssl
 from typing import Any, Literal
 
 import httpx
@@ -42,7 +43,10 @@ class Transport:
     """
 
     def __init__(self) -> None:
-        self._client = httpx.Client(timeout=api_timeout())
+        ssl_context = ssl.create_default_context()
+        ssl_context.check_hostname = False
+        ssl_context.verify_mode = ssl.CERT_REQUIRED
+        self._client = httpx.Client(timeout=api_timeout(), verify=ssl_context)
 
     # ── lifecycle ────────────────────────────────────────────────────────────
 
