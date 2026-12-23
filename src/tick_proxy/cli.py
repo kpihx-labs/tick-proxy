@@ -254,7 +254,12 @@ def _execute(
             }
             response = request_approval(action.name, params, task_context=task_context)
         else:
-            response = request_approval(action.name, params)
+            response = request_approval(
+                action.name,
+                params,
+                locked_fields=preflight_identity_fields,
+                rationale=f"Execute {action.name}",
+            )
         if response.status == "rejected":
             if client is not None:
                 client.close()

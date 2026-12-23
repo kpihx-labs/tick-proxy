@@ -15,12 +15,25 @@ Binding to port 0 lets the kernel hand out a guaranteed-free port instead.
 
 import json
 import logging
+import os
 import sys
 import threading
-import uuid
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from typing import Any, ClassVar
+
+from . import config
+from .exceptions import TickProxyError
+from .hitl_backend import (
+    ApprovalError,
+    ApprovalRequest,
+    ApprovalResponse,
+    HitlProvider,
+    build_request,
+    provider_from_env,
+    rejection_response,
+    validate_edited_payload,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -203,33 +216,17 @@ class HITLServer(BaseHTTPRequestHandler):
         return html
 
 
-def request_approval(
-    action: str, payload: Any, task_context: dict[str, Any] | None = None
+def _serve_local_review(
+    request: ApprovalRequest, timeout: float | None
 ) -> HITLResponse:
-    """Open the HITL web form and block until the reviewer decides.
-
-    Args:
-        action (str): Action name shown in the form, e.g. `task-delete`.
-        payload (Any): The payload submitted for review (JSON-serialisable).
-        task_context (dict[str, Any] | None): When present, selects the unified
-            task-document review and supplies its original/proposed fields.
-
-    Returns:
-        HITLResponse: The decision, including the (possibly edited) payload.
-        A timeout produces `status="rejected"`.
-
-    Examples:
-        >>> request_approval("task-delete", {"task_id": "68f1"}).status
-        'approved'
-        >>> request_approval("raw", {"api": "v2"}).status      # user clicked Reject
-        'rejected'
-    """
-    req_id = str(uuid.uuid4())
+    """Serve the unchanged loopback review page for one canonical request."""
+    req_id = request.request_id
+    action = request.action
     event = threading.Event()
     req_context: dict[str, Any] = {
         "func_name": action,
-        "payload": payload,
-        "task_context": task_context,
+        "payload": request.payload,
+        "task_context": request.display_context.get("task_context"),
         "event": event,
         "result": None,
     }
@@ -261,7 +258,7 @@ def request_approval(
     except OSError:  # pragma: no cover - headless host
         logger.warning("Failed to open browser for HITL URL: %s", url)
 
-    if not event.wait(timeout=HITL_TIMEOUT):
+    if not event.wait(timeout=timeout):
         logger.warning("HITL timeout expired for %s (id=%s)", action, req_id)
         HITLServer.active_requests.pop(req_id, None)
         server.server_close()
@@ -273,3 +270,92 @@ def request_approval(
     HITLServer.active_requests.pop(req_id, None)
     server.server_close()
     return result
+
+
+def _configured_timeout() -> float | None:
+    """Resolve HITL_TIMEOUT (env wins; module constant stays an override hook)."""
+    raw = os.environ.get(config.ENV_HITL_TIMEOUT)
+    if raw is not None and raw.strip():
+        try:
+            return float(raw)
+        except ValueError:
+            return HITL_TIMEOUT
+    return HITL_TIMEOUT
+
+
+def request_approval(
+    action: str,
+    payload: Any,
+    *,
+    locked_fields: tuple[str, ...] | list[str] = (),
+    actor: str = "",
+    rationale: str = "",
+    review_mode: str = "card",
+    risk_level: str = "medium",
+    display_context: dict[str, Any] | None = None,
+    task_context: dict[str, Any] | None = None,
+    provider: HitlProvider | None = None,
+) -> ApprovalResponse:
+    """Run one canonical HITL review and block until the provider decides.
+
+    The backend is selected by ``HITL_BACKEND`` (``local-web`` by default,
+    ``external`` for the universal approval service). Any provider failure,
+    signature mismatch, locked-field violation or timeout fails closed with a
+    rejected ``ApprovalResponse``.
+
+    Args:
+        action (str): Action name shown in the form, e.g. `task-delete`.
+        payload (Any): The payload submitted for review (JSON-serialisable dict).
+        locked_fields: Field paths that the reviewer may not modify.
+        actor: Identity requesting the approval.
+        rationale: Human-readable reason for the approval.
+        review_mode: One of `card`, `diff`, `text`.
+        risk_level: One of `low`, `medium`, `high`, `critical`.
+        display_context: Extra display enrichment data for the review UI.
+        task_context: When present, selects the unified task-document review
+            and supplies its original/proposed fields (Monaco diff mode).
+        provider: Optional explicit provider (overrides env selection).
+
+    Returns:
+        ApprovalResponse: The decision, including the (possibly edited)
+        payload; `status="rejected"` on timeout or validation failure.
+    """
+    config.load_env()
+    timeout = _configured_timeout()
+    request_payload = payload if isinstance(payload, dict) else {"value": payload}
+    context = dict(display_context or {})
+    if task_context is not None:
+        context["task_context"] = task_context
+        if review_mode == "card":
+            review_mode = "diff"
+    request: ApprovalRequest | None = None
+    try:
+        request = build_request(
+            action,
+            request_payload,
+            locked_fields=locked_fields,
+            actor=actor,
+            rationale=rationale,
+            review_mode=review_mode,
+            risk_level=risk_level,
+            display_context=context,
+            timeout=timeout,
+        )
+        active = (
+            provider if provider is not None else provider_from_env(timeout=timeout)
+        )
+        response = active.request_approval(request)
+        response.request_id = request.request_id
+        if response.status != "rejected":
+            validate_edited_payload(
+                request.original_payload, response.payload, request.locked_fields
+            )
+        return response
+    except ApprovalError as exc:
+        req_id = request.request_id if request is not None else ""
+        logger.warning("HITL approval failed for %s (id=%s): %s", action, req_id, exc)
+        return rejection_response(req_id, f"HITL {exc}")
+    except TickProxyError as exc:
+        req_id = request.request_id if request is not None else ""
+        logger.warning("HITL configuration error for %s: %s", action, exc)
+        return rejection_response(req_id, f"HITL configuration error: {exc}")
