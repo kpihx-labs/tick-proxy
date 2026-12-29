@@ -16,7 +16,7 @@ follows **exactly** the `tg-proxy` model (`$HOME/Labs/KpihX-Labs/tg_proxy`):
 - **`meta` + `data` envelope** — every response, always
 - **Docstring-driven `--help`** — the docstring IS the documentation (single source of truth)
 - **HITL web UI** — destructive and secret-touching operations require human approval
-- **Autosave** — every `do` execution snapshots to `/tmp/tick-proxy-autosave/`
+- **Autosave** — every `do` execution snapshots to `/var/tmp/tick-proxy-autosave/`
 - **Python + uv + Typer + Pydantic + Rich + httpx** — same stack as `tg-proxy`
 - **NO Docker** — explicitly excluded (the `tg-proxy` Docker layer is untested/non-functional)
 
@@ -157,7 +157,7 @@ session token exists, nothing is asked.
 `TICK_API_TOKEN` (V1). V2-only actions additionally require V2 auth and fail with an explicit hint
 to run `tick-proxy admin setup`. Checked **once** at the start of any `do` command.
 
-**Autosave:** every `do` execution writes `/tmp/tick-proxy-autosave/{action}_{YYYYmmdd_HHMMSS}.json`.
+**Autosave:** every `do` execution writes `/var/tmp/tick-proxy-autosave/{action}_{YYYYmmdd_HHMMSS}.json`.
 When `-o` is given, the file path is printed instead of the autosave path (both are always written).
 
 ---
@@ -606,7 +606,7 @@ tick-proxy
        ▼
 ┌────────────────────────────────────────────────────────────────┐
 │  ~/.config/tick-proxy/.env                                      │
-│  /tmp/tick-proxy-autosave/{action}_{timestamp}.json             │
+│  /var/tmp/tick-proxy-autosave/{action}_{timestamp}.json             │
 └────────────────────────────────────────────────────────────────┘
 ```
 

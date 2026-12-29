@@ -22,7 +22,7 @@ def workspace_map(client: TickClient, p: EmptyPayload) -> dict:
             `tick-proxy do workspace-map`
             → {"folders":[{"id":"5aaa","name":"🎓 X","projects":[{"id":"6xxx","name":"P3-Optim","tasks":7}]}],"orphans":[{"id":"6yyy","name":"Inbox","tasks":3}]}
         - Save the map:
-            `tick-proxy do workspace-map -o /tmp/map.json`
+            `tick-proxy do workspace-map -o /var/tmp/map.json`
             → {"folders":[],"orphans":[{"id":"6yyy","name":"Inbox","tasks":3}]}
     """
     sync = client.full_sync()

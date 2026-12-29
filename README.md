@@ -98,7 +98,7 @@ Every response carries a `meta` section:
 
 `stdout` is **pure JSON** — logs and HITL prompts go to `stderr`, so `tick-proxy do … | jq` always works.
 
-Every execution also autosaves to `/tmp/tick-proxy-autosave/{action}_{timestamp}.json`.
+Every execution also autosaves to `/var/tmp/tick-proxy-autosave/{action}_{timestamp}.json`.
 
 ---
 

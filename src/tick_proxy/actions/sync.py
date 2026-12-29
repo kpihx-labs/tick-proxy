@@ -44,7 +44,7 @@ def sync_full(client: TickClient, p: EmptyPayload) -> dict:
             `tick-proxy do sync-full`
             → {"inboxId":"inbox1275839472","projects":[{"id":"6xxx","groupId":"5aaa"}],"tasks":[],"tags":[],"folders":[],"task_count":128}
         - Save it to a file:
-            `tick-proxy do sync-full -o /tmp/tick-sync.json`
+            `tick-proxy do sync-full -o /var/tmp/tick-sync.json`
             → {"inboxId":"inbox1275839472","task_count":128}
     """
     sync = client.full_sync()

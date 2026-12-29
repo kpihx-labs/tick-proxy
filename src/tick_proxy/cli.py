@@ -37,7 +37,7 @@ from .task_documents import (
     prepare_document_review,
 )
 
-AUTOSAVE_DIR = Path("/tmp/tick-proxy-autosave")
+AUTOSAVE_DIR = Path("/var/tmp/tick-proxy-autosave")
 
 app = typer.Typer(
     name="tick-proxy",
@@ -133,7 +133,7 @@ def output_rejection(comment: str, edited: bool, fmt: str = "json") -> None:
 
 
 def _autosave(action: str, result: dict) -> Path:
-    """Write the envelope to /tmp/tick-proxy-autosave and return the path.
+    """Write the envelope to /var/tmp/tick-proxy-autosave and return the path.
 
     Args:
         action (str): The action name, used in the file name.
@@ -144,9 +144,9 @@ def _autosave(action: str, result: dict) -> Path:
 
     Examples:
         >>> _autosave("task-create", {"meta": {}, "data": {}})
-        PosixPath('/tmp/tick-proxy-autosave/task-create_20260809_112403.json')
+        PosixPath('/var/tmp/tick-proxy-autosave/task-create_20260809_112403.json')
         >>> _autosave("view-today", {"meta": {}, "data": []})
-        PosixPath('/tmp/tick-proxy-autosave/view-today_20260809_112500.json')
+        PosixPath('/var/tmp/tick-proxy-autosave/view-today_20260809_112500.json')
     """
     AUTOSAVE_DIR.mkdir(parents=True, exist_ok=True)
     path = AUTOSAVE_DIR / f"{action}_{datetime.now(UTC).strftime('%Y%m%d_%H%M%S')}.json"
